@@ -1,0 +1,19 @@
+.message {
+  display: grid;
+  justify-items: start;
+  gap: 1rem;
+  padding: 1.5rem 0;
+}
+
+/* Stays in view when the change that failed is far down a long page. */
+.saveError {
+  position: sticky;
+  top: 0.5rem;
+  z-index: 1;
+  margin-bottom: 1rem;
+  padding: 0.75rem 1rem;
+  border: 2px solid var(--color-error);
+  border-radius: 8px;
+  color: var(--color-error);
+  background: var(--color-surface);
+}

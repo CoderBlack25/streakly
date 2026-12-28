@@ -1,5 +1,6 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
+import { BrowserRouter } from 'react-router'
 import '@fontsource-variable/atkinson-hyperlegible-next'
 import './styles/tokens.css'
 import './styles/global.css'
@@ -19,8 +20,10 @@ const store = createHabitStore()
 // StrictMode renders components twice in development to expose impure ones.
 createRoot(root).render(
   <StrictMode>
-    <HabitsProvider store={store}>
-      <App />
-    </HabitsProvider>
+    <BrowserRouter>
+      <HabitsProvider store={store}>
+        <App />
+      </HabitsProvider>
+    </BrowserRouter>
   </StrictMode>,
 )

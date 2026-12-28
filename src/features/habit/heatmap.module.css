@@ -1,0 +1,63 @@
+.frame {
+  display: flex;
+}
+
+.frame svg {
+  display: block;
+  flex: none;
+}
+
+.labels {
+  font-size: 12px;
+  fill: var(--color-text-muted);
+}
+
+.scroller {
+  min-width: 0;
+  overflow-x: auto;
+  /* Keeps the scrollbar, where there is one, off the last row. */
+  padding-bottom: 0.25rem;
+}
+
+.grid :global(.day) {
+  cursor: pointer;
+}
+
+.grid :global(.day):hover {
+  stroke: var(--color-text);
+}
+
+/* The ring below replaces the browser's outline. */
+.grid :global(.day):focus {
+  outline: none;
+}
+
+/* Today, until it is done. */
+.grid :global(.day)[data-today][data-shade='0'] {
+  stroke: var(--color-text-muted);
+  stroke-width: 1.5;
+}
+
+.grid[data-status='atRisk'] :global(.day)[data-today][data-shade='0'] {
+  stroke: var(--color-risk);
+  stroke-width: 2;
+}
+
+.focusRing {
+  display: none;
+  fill: none;
+  stroke: var(--color-text);
+  stroke-width: 2;
+  pointer-events: none;
+}
+
+.grid:has(:focus-visible) .focusRing {
+  display: inline;
+}
+
+.description {
+  min-height: 1.5em;
+  margin-top: 0.25rem;
+  font-size: 0.9375rem;
+  color: var(--color-text-muted);
+}

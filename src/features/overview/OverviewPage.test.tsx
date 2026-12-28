@@ -1,5 +1,6 @@
 import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import { MemoryRouter } from 'react-router'
 import { describe, expect, onTestFinished, test, vi } from 'vitest'
 import { HabitsProvider } from '../../state/HabitsProvider.tsx'
 import { createHabitStore, type HabitStore } from '../../storage/habitStore.ts'
@@ -12,9 +13,11 @@ const saveFailure = new StorageError('saveFailed', undefined)
 
 function renderPage(store: HabitStore) {
   render(
-    <HabitsProvider store={store}>
-      <OverviewPage today={today} />
-    </HabitsProvider>,
+    <MemoryRouter>
+      <HabitsProvider store={store}>
+        <OverviewPage today={today} />
+      </HabitsProvider>
+    </MemoryRouter>,
   )
   return userEvent.setup()
 }

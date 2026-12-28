@@ -2,6 +2,7 @@ import {
   addDays,
   differenceInMilliseconds,
   format,
+  isValid,
   parseISO,
   startOfDay,
 } from 'date-fns'
@@ -54,4 +55,22 @@ export function addCalendarDays(day: CalendarDay, amount: number): CalendarDay {
  */
 export function millisecondsUntilNextDay(now: Date): number {
   return differenceInMilliseconds(startOfDay(addDays(now, 1)), now)
+}
+
+/**
+ * Checks that text, such as what someone typed, is a real day.
+ *
+ * The pattern checks the shape, because parseISO() also accepts other formats
+ * and times. isValid() then rejects days that don't exist, like 30 February.
+ *
+ * "text is CalendarDay" tells TypeScript that when this returns true, the text
+ * can be used as a CalendarDay from there on.
+ */
+export function isCalendarDay(text: string): text is CalendarDay {
+  return /^\d{4}-\d{2}-\d{2}$/.test(text) && isValid(parseISO(text))
+}
+
+/** Writes a day in full, such as "Monday 28 December 2026". */
+export function formatDay(day: CalendarDay): string {
+  return format(parseISO(day), 'EEEE d MMMM yyyy')
 }

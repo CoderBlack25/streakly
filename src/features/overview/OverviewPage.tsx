@@ -1,5 +1,7 @@
 import { format, parseISO } from 'date-fns'
 import { useCallback, useRef, useState, type KeyboardEvent } from 'react'
+import { LoadStatus, SaveError } from '../../components/PageStatus.tsx'
+import { usePageTitle } from '../../components/usePageTitle.ts'
 import type { CalendarDay } from '../../domain/calendarDay.ts'
 import type { Habit } from '../../domain/habit.ts'
 import { useHabits } from '../../state/HabitsContext.ts'
@@ -18,6 +20,7 @@ interface OverviewPageProps {
 }
 
 export function OverviewPage({ today }: OverviewPageProps) {
+  usePageTitle('Habit tracker')
   const { state, actions } = useHabits()
   const heading = useRef<HTMLHeadingElement>(null)
   // Read out by screen readers when something changes that they'd miss.
@@ -54,23 +57,8 @@ export function OverviewPage({ today }: OverviewPageProps) {
   }
 
   function renderContent() {
-    if (state.status === 'loading') {
-      return <p className={styles.message}>Loading your habits…</p>
-    }
-
-    if (state.status === 'loadFailed') {
-      return (
-        <div className={styles.message}>
-          <p role="alert">{state.message}</p>
-          <button
-            type="button"
-            className="button button-primary"
-            onClick={actions.retryLoading}
-          >
-            Try again
-          </button>
-        </div>
-      )
+    if (state.status !== 'ready') {
+      return <LoadStatus state={state} onRetry={actions.retryLoading} />
     }
 
     const { habits, completedDays, error } = state
@@ -79,13 +67,9 @@ export function OverviewPage({ today }: OverviewPageProps) {
 
     return (
       <>
-        {error !== null && (
-          <p role="alert" className={styles.error}>
-            {error}
-          </p>
-        )}
+        <SaveError message={error} />
         {activeHabits.length === 0 ? (
-          <p className={styles.message}>
+          <p className={styles.empty}>
             No habits yet. Add one thing you want to do every day.
           </p>
         ) : (

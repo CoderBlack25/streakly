@@ -1,3 +1,4 @@
+import { Link } from 'react-router'
 import type { Habit } from '../../domain/habit.ts'
 import styles from './overview.module.css'
 
@@ -16,7 +17,9 @@ export function ArchivedHabits({ habits, onRestore }: ArchivedHabitsProps) {
       <ul className={styles.list}>
         {habits.map((habit) => (
           <li key={habit.id} className={styles.archivedRow}>
-            <span className={styles.name}>{habit.name}</span>
+            <span className={styles.name}>
+              <Link to={`/habits/${habit.id}`}>{habit.name}</Link>
+            </span>
             <button
               type="button"
               className="button"

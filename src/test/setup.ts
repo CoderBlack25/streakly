@@ -14,6 +14,8 @@ beforeEach(() => {
 afterEach(() => {
   // Remove whatever a test rendered, so the next test starts with an empty page.
   cleanup()
+  // Forget any setting a test saved.
+  localStorage.clear()
   // Undo any failures a test simulated.
   vi.restoreAllMocks()
   vi.unstubAllGlobals()

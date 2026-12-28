@@ -1,0 +1,18 @@
+/* 44px is a comfortable size for a finger. */
+.toggle {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 2px solid var(--color-action);
+  border-radius: 10px;
+  color: var(--color-on-action);
+  background: var(--color-surface);
+  cursor: pointer;
+}
+
+.toggle[aria-pressed='true'] {
+  background: var(--color-action);
+}

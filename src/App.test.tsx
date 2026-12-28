@@ -1,4 +1,5 @@
 import { act, render, screen } from '@testing-library/react'
+import { MemoryRouter } from 'react-router'
 import { afterEach, expect, test, vi } from 'vitest'
 import App from './App.tsx'
 import { HabitsProvider } from './state/HabitsProvider.tsx'
@@ -14,9 +15,11 @@ test('a safe streak becomes at risk when midnight passes', async () => {
   vi.useFakeTimers({ toFake: ['Date', 'setTimeout', 'clearTimeout'] })
   vi.setSystemTime(new Date(2026, 11, 28, 23, 59, 50))
   render(
-    <HabitsProvider store={store}>
-      <App />
-    </HabitsProvider>,
+    <MemoryRouter>
+      <HabitsProvider store={store}>
+        <App />
+      </HabitsProvider>
+    </MemoryRouter>,
   )
   await vi.waitFor(() => screen.getByText('Done today'))
   expect(screen.getByText('Monday 28 December')).toBeInTheDocument()

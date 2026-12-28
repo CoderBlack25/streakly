@@ -1,6 +1,8 @@
 import { memo, useMemo, useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
-import { CheckIcon, WarningIcon } from '../../components/icons.tsx'
+import { Link } from 'react-router'
+import { WarningIcon } from '../../components/icons.tsx'
+import { TodayToggle } from '../../components/TodayToggle.tsx'
 import type { CalendarDay } from '../../domain/calendarDay.ts'
 import type { Habit } from '../../domain/habit.ts'
 import { calculateStreaks, type StreakStatus } from '../../domain/streaks.ts'
@@ -86,20 +88,15 @@ export const HabitRow = memo(function HabitRow({
 
   return (
     <li className={styles.row}>
-      {/* A real button already responds to Space, Enter and touch.
-          aria-pressed makes a screen reader say whether it is on. */}
-      <button
-        type="button"
-        className={styles.toggle}
-        data-habit-toggle
-        aria-pressed={isDone}
-        aria-label={`Mark ${habit.name} as done today`}
-        onClick={() => actions.toggleDay(habit.id, today, isDone)}
-      >
-        {isDone && <CheckIcon />}
-      </button>
+      <TodayToggle
+        habitName={habit.name}
+        isDone={isDone}
+        onToggle={() => actions.toggleDay(habit.id, today, isDone)}
+      />
       <div className={styles.text}>
-        <h2 className={styles.name}>{habit.name}</h2>
+        <h2 className={styles.name}>
+          <Link to={`/habits/${habit.id}`}>{habit.name}</Link>
+        </h2>
         <p className={styles.status} data-status={streaks.status}>
           {streaks.status === 'atRisk' && <WarningIcon />}
           <span>{statusText[streaks.status]}</span>

@@ -38,6 +38,10 @@ select {
   color: inherit;
 }
 
+a {
+  color: var(--color-action);
+}
+
 /* :focus-visible shows the ring for keyboard users, not on every mouse click. */
 :focus-visible {
   outline: 3px solid var(--color-focus);

@@ -3,6 +3,8 @@ import { describe, expect, test } from 'vitest'
 import { daysOfYear } from '../test/daysOfYear.ts'
 import {
   addCalendarDays,
+  formatDay,
+  isCalendarDay,
   millisecondsUntilNextDay,
   toCalendarDay,
 } from './calendarDay.ts'
@@ -94,4 +96,27 @@ describe('millisecondsUntilNextDay', () => {
       addCalendarDays(today, 1),
     )
   })
+})
+
+describe('isCalendarDay', () => {
+  test.each(['2026-12-28', '2028-02-29', '1999-01-01'])('accepts %s', (text) => {
+    expect(isCalendarDay(text)).toBe(true)
+  })
+
+  test.each([
+    ['', 'empty'],
+    ['2026-02-29', 'not a leap year'],
+    ['2026-13-01', 'no such month'],
+    ['2026-1-5', 'missing zeros'],
+    ['28/12/2026', 'another format'],
+    ['2026-12-28T10:00', 'has a time'],
+  ])('rejects "%s": %s', (text) => {
+    expect(isCalendarDay(text)).toBe(false)
+  })
+})
+
+test('formatDay writes the day out in full, with the right weekday', () => {
+  expect(formatDay('2026-12-28')).toBe('Monday 28 December 2026')
+  // The day Cairo skips midnight.
+  expect(formatDay('2026-04-24')).toBe('Friday 24 April 2026')
 })
