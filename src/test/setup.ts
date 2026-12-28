@@ -1,9 +1,20 @@
 // Adds readable checks such as toBeInTheDocument() to Vitest's expect().
 import '@testing-library/jest-dom/vitest'
+// jsdom has no IndexedDB. This adds one that lives in memory.
+import 'fake-indexeddb/auto'
 import { cleanup } from '@testing-library/react'
-import { afterEach } from 'vitest'
+import { IDBFactory } from 'fake-indexeddb'
+import { afterEach, beforeEach, vi } from 'vitest'
 
-// Remove whatever a test rendered, so the next test starts with an empty page.
+// Give every test its own empty database.
+beforeEach(() => {
+  globalThis.indexedDB = new IDBFactory()
+})
+
 afterEach(() => {
+  // Remove whatever a test rendered, so the next test starts with an empty page.
   cleanup()
+  // Undo any failures a test simulated.
+  vi.restoreAllMocks()
+  vi.unstubAllGlobals()
 })
