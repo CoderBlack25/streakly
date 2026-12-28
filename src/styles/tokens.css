@@ -1,0 +1,30 @@
+/*
+ * Every colour in the app is named here by its purpose. Components use the
+ * names, never the hex values, so a dark theme could later be added by giving
+ * these same names different values.
+ */
+:root {
+  --color-page: #f7f9fa;
+  --color-surface: #ffffff;
+  --color-text: #13262e;
+  --color-text-muted: #51656e;
+  --color-line: #c9d4d9;
+
+  /* Heatmap: an empty day, then four steps that darken as a streak grows. */
+  --color-day-empty: #e6ecef;
+  --color-day-1: #5f95a7; /* day 1 */
+  --color-day-2: #3a788d; /* days 2-3 */
+  --color-day-3: #1d586d; /* days 4-6 */
+  --color-day-4: #0a3342; /* day 7 onward */
+
+  --color-action: #1d586d;
+  --color-on-action: #ffffff;
+  --color-focus: #1d586d;
+
+  /* Always shown with words or an icon, never as colour alone. */
+  --color-risk: #8f4a00;
+  --color-risk-surface: #fbf0e2;
+  --color-error: #a3262a;
+
+  --font-body: 'Atkinson Hyperlegible Next Variable', system-ui, sans-serif;
+}
