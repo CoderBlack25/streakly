@@ -1,0 +1,193 @@
+.overview {
+  max-width: 48rem;
+}
+
+.header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.25rem 1rem;
+  margin-bottom: 1.5rem;
+}
+
+.header p {
+  color: var(--color-text-muted);
+}
+
+.message {
+  display: grid;
+  justify-items: start;
+  gap: 1rem;
+  padding: 1.5rem 0;
+}
+
+/* Stays in view when the habit that failed is far down a long list. */
+.error {
+  position: sticky;
+  top: 0.5rem;
+  z-index: 1;
+  margin-bottom: 1rem;
+  padding: 0.75rem 1rem;
+  border: 2px solid var(--color-error);
+  border-radius: 8px;
+  color: var(--color-error);
+  background: var(--color-surface);
+}
+
+.list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto 5.5rem auto;
+  align-items: center;
+  column-gap: 1rem;
+  padding: 0.875rem 0;
+  border-top: 1px solid var(--color-line);
+}
+
+.editingRow {
+  padding: 0.875rem 0;
+  border-top: 1px solid var(--color-line);
+}
+
+/* 44px is a comfortable size for a finger. */
+.toggle {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 2px solid var(--color-action);
+  border-radius: 10px;
+  color: var(--color-on-action);
+  background: var(--color-surface);
+  cursor: pointer;
+}
+
+.toggle[aria-pressed='true'] {
+  background: var(--color-action);
+}
+
+.name {
+  font-size: 1.125rem;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.status {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  font-size: 0.9375rem;
+  color: var(--color-text-muted);
+}
+
+.status[data-status='atRisk'] {
+  color: var(--color-risk);
+}
+
+.status svg {
+  flex: none;
+}
+
+.recentDays {
+  display: flex;
+}
+
+.streak {
+  text-align: right;
+  white-space: nowrap;
+  color: var(--color-text-muted);
+}
+
+.streak strong {
+  font-size: 1.75rem;
+  line-height: 1;
+  color: var(--color-text);
+  /* Every digit takes the same width, so the numbers line up. */
+  font-variant-numeric: tabular-nums;
+}
+
+.form {
+  display: grid;
+  gap: 0.375rem;
+}
+
+/* The "add" form follows the list. The rename form is inside it. */
+.list + .form {
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--color-line);
+}
+
+.form label {
+  font-weight: 600;
+}
+
+.fields {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.input {
+  flex: 1 1 14rem;
+  min-width: 0;
+  min-height: 44px;
+  padding: 0 0.75rem;
+  border: 1px solid var(--color-text-muted);
+  border-radius: 8px;
+  background: var(--color-surface);
+}
+
+.input[aria-invalid='true'] {
+  border: 2px solid var(--color-error);
+}
+
+.fieldError {
+  color: var(--color-error);
+}
+
+.archived {
+  margin-top: 2.5rem;
+  color: var(--color-text-muted);
+}
+
+.archived summary {
+  width: fit-content;
+  padding: 0.5rem 0;
+  cursor: pointer;
+}
+
+.archivedRow {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.5rem 0;
+  border-top: 1px solid var(--color-line);
+}
+
+/* On a phone the 14 days and Edit get their own line, so names have room. */
+@media (max-width: 40rem) {
+  .row {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    column-gap: 0.75rem;
+    row-gap: 0.25rem;
+  }
+
+  .recentDays {
+    grid-row: 2;
+    grid-column: 2;
+  }
+
+  .edit {
+    grid-row: 2;
+    grid-column: 3;
+    justify-self: end;
+  }
+}

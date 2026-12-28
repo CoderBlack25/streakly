@@ -1,4 +1,10 @@
-import { addDays, format, parseISO } from 'date-fns'
+import {
+  addDays,
+  differenceInMilliseconds,
+  format,
+  parseISO,
+  startOfDay,
+} from 'date-fns'
 
 /**
  * A day on the calendar, written YYYY-MM-DD. It has no time and no timezone, so
@@ -36,4 +42,16 @@ export function toCalendarDay(moment: Date): CalendarDay {
  */
 export function addCalendarDays(day: CalendarDay, amount: number): CalendarDay {
   return toCalendarDay(addDays(parseISO(day), amount))
+}
+
+/**
+ * Returns how long until the user's calendar moves to the next day.
+ *
+ * This is the one place that needs real elapsed time, because a timer counts
+ * milliseconds. The answer isn't "24 hours minus the time now", since a day can
+ * be 23 or 25 hours long. startOfDay() also copes with places such as Cairo,
+ * where one day a year starts at 1 AM because midnight is skipped.
+ */
+export function millisecondsUntilNextDay(now: Date): number {
+  return differenceInMilliseconds(startOfDay(addDays(now, 1)), now)
 }

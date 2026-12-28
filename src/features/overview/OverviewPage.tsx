@@ -1,0 +1,153 @@
+import { format, parseISO } from 'date-fns'
+import { useCallback, useRef, useState, type KeyboardEvent } from 'react'
+import type { CalendarDay } from '../../domain/calendarDay.ts'
+import type { Habit } from '../../domain/habit.ts'
+import { useHabits } from '../../state/HabitsContext.ts'
+import { requestPersistentStorage } from '../../storage/persistentStorage.ts'
+import { ArchivedHabits } from './ArchivedHabits.tsx'
+import { HabitNameForm } from './HabitNameForm.tsx'
+import { HabitRow } from './HabitRow.tsx'
+import styles from './overview.module.css'
+
+// One shared empty set. A new one on every render would look like a change and
+// make memoized rows render again.
+const NO_DAYS: ReadonlySet<CalendarDay> = new Set()
+
+interface OverviewPageProps {
+  today: CalendarDay
+}
+
+export function OverviewPage({ today }: OverviewPageProps) {
+  const { state, actions } = useHabits()
+  const heading = useRef<HTMLHeadingElement>(null)
+  // Read out by screen readers when something changes that they'd miss.
+  const [announcement, setAnnouncement] = useState('')
+
+  // Archiving or restoring removes the button that was just pressed. Moving
+  // focus to the heading stops a keyboard user being sent back to the top.
+  const announceMove = useCallback((message: string) => {
+    setAnnouncement(message)
+    heading.current?.focus()
+  }, [])
+
+  const handleArchived = useCallback(
+    (habit: Habit) => announceMove(`Archived ${habit.name}`),
+    [announceMove],
+  )
+
+  async function handleRestore(habit: Habit) {
+    const isRestored = await actions.setArchived(habit, false)
+    if (isRestored) announceMove(`Restored ${habit.name}`)
+  }
+
+  async function handleAdd(name: string, isFirstHabit: boolean) {
+    await actions.saveHabit({
+      id: crypto.randomUUID(),
+      name,
+      createdOn: today,
+      archived: false,
+    })
+    setAnnouncement(`Added ${name}`)
+    // Some browsers ask the user about this, so wait until there is something
+    // worth protecting, and ask only once.
+    if (isFirstHabit) void requestPersistentStorage()
+  }
+
+  function renderContent() {
+    if (state.status === 'loading') {
+      return <p className={styles.message}>Loading your habits…</p>
+    }
+
+    if (state.status === 'loadFailed') {
+      return (
+        <div className={styles.message}>
+          <p role="alert">{state.message}</p>
+          <button
+            type="button"
+            className="button button-primary"
+            onClick={actions.retryLoading}
+          >
+            Try again
+          </button>
+        </div>
+      )
+    }
+
+    const { habits, completedDays, error } = state
+    const activeHabits = habits.filter((habit) => !habit.archived)
+    const archivedHabits = habits.filter((habit) => habit.archived)
+
+    return (
+      <>
+        {error !== null && (
+          <p role="alert" className={styles.error}>
+            {error}
+          </p>
+        )}
+        {activeHabits.length === 0 ? (
+          <p className={styles.message}>
+            No habits yet. Add one thing you want to do every day.
+          </p>
+        ) : (
+          <ul className={styles.list} onKeyDown={moveBetweenToggles}>
+            {activeHabits.map((habit) => (
+              <HabitRow
+                key={habit.id}
+                habit={habit}
+                completedDays={completedDays.get(habit.id) ?? NO_DAYS}
+                today={today}
+                actions={actions}
+                onArchived={handleArchived}
+              />
+            ))}
+          </ul>
+        )}
+        <HabitNameForm
+          label="New habit"
+          submitLabel="Add habit"
+          onSave={(name) => handleAdd(name, habits.length === 0)}
+        />
+        <ArchivedHabits
+          habits={archivedHabits}
+          onRestore={(habit) => void handleRestore(habit)}
+        />
+      </>
+    )
+  }
+
+  return (
+    <main className={`page ${styles.overview}`}>
+      <header className={styles.header}>
+        {/* tabIndex -1 lets code move focus here without adding a Tab stop. */}
+        <h1 ref={heading} tabIndex={-1}>
+          Today
+        </h1>
+        <p>{format(parseISO(today), 'EEEE d MMMM')}</p>
+      </header>
+      {renderContent()}
+      <p role="status" className="visually-hidden">
+        {announcement}
+      </p>
+    </main>
+  )
+}
+
+/** Lets the Up and Down arrows jump from one habit's toggle to the next. */
+function moveBetweenToggles(event: KeyboardEvent<HTMLUListElement>) {
+  if (event.key !== 'ArrowUp' && event.key !== 'ArrowDown') return
+
+  const toggles = [
+    ...event.currentTarget.querySelectorAll<HTMLElement>('[data-habit-toggle]'),
+  ]
+  const current = toggles.findIndex(
+    (toggle) => toggle === document.activeElement,
+  )
+  // Focus is on something else in the list, such as a name being edited.
+  if (current === -1) return
+
+  // Stop the page from scrolling as well.
+  event.preventDefault()
+  const next = event.key === 'ArrowDown' ? current + 1 : current - 1
+  // Past either end there is no toggle, so focus stays where it is.
+  toggles[next]?.focus()
+}

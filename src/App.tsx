@@ -1,12 +1,11 @@
-// A placeholder that proves the setup works. Phase d replaces it with the
-// overview page.
+import { OverviewPage } from './features/overview/OverviewPage.tsx'
+import { useToday } from './state/useToday.ts'
+
 function App() {
-  return (
-    <main className="page">
-      <h1>Habit tracker</h1>
-      <p>Setup is working. Your habits will appear here.</p>
-    </main>
-  )
+  // Read in one place and passed down, so the whole page changes day together.
+  const today = useToday()
+
+  return <OverviewPage today={today} />
 }
 
 export default App
