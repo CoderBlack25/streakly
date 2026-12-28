@@ -9,6 +9,8 @@ import { afterEach, beforeEach, vi } from 'vitest'
 // Give every test its own empty database.
 beforeEach(() => {
   globalThis.indexedDB = new IDBFactory()
+  // jsdom can't scroll. This records the calls instead.
+  vi.stubGlobal('scrollTo', vi.fn())
 })
 
 afterEach(() => {

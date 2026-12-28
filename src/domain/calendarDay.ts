@@ -2,6 +2,7 @@ import {
   addDays,
   differenceInMilliseconds,
   format,
+  formatISO,
   isValid,
   parseISO,
   startOfDay,
@@ -23,12 +24,16 @@ export type CalendarDay = `${number}-${number}-${number}`
 /**
  * Returns the day that a moment falls on in the user's own timezone.
  *
- * date-fns' format() reads the local year, month and day. toISOString() would
- * read them in UTC: at 12:02 AM in Lagos (UTC+1) it is still 11:02 PM the day
- * before in UTC, so it would return yesterday.
+ * Despite the similar name, date-fns' formatISO() is not toISOString(). It reads
+ * the local year, month and day. toISOString() would read them in UTC: at
+ * 12:02 AM in Lagos (UTC+1) it is still 11:02 PM the day before in UTC, so it
+ * would return yesterday.
+ *
+ * format(moment, 'yyyy-MM-dd') gives the same answer but takes about six times
+ * as long, which adds up over years of history.
  */
 export function toCalendarDay(moment: Date): CalendarDay {
-  return format(moment, 'yyyy-MM-dd') as CalendarDay
+  return formatISO(moment, { representation: 'date' }) as CalendarDay
 }
 
 /**

@@ -23,6 +23,9 @@ export function RecentDays({ positions, today }: RecentDaysProps) {
       aria-label={`Done on ${doneCount} of the last ${DAY_COUNT} days`}
       width={DAY_COUNT * CELL_STEP}
       height={CELL_STEP}
+      // Lets CSS shrink the whole picture on a small phone, instead of cutting
+      // off the right-hand end, which is today.
+      viewBox={`0 0 ${DAY_COUNT * CELL_STEP} ${CELL_STEP}`}
     >
       {days.map((day, index) => (
         <rect

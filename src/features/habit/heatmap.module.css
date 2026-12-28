@@ -55,6 +55,17 @@
   display: inline;
 }
 
+@media (forced-colors: active) {
+  .labels {
+    fill: CanvasText;
+  }
+
+  .grid[data-status] :global(.day)[data-today][data-shade='0'],
+  .focusRing {
+    stroke: Highlight;
+  }
+}
+
 .description {
   min-height: 1.5em;
   margin-top: 0.25rem;

@@ -1,4 +1,5 @@
 import { describe, expect, test } from 'vitest'
+import { daysOfYear } from '../test/daysOfYear.ts'
 import type { CalendarDay } from './calendarDay.ts'
 import { calculateStreaks, shadeLevel } from './streaks.ts'
 
@@ -169,4 +170,13 @@ describe('shadeLevel', () => {
 
     expect(changed).toEqual(december(10, 11, 12, 13, 14, 15, 16))
   })
+})
+
+test('counts every day of a run across clock changes and a leap day', () => {
+  const days = [...daysOfYear(2027), ...daysOfYear(2028)]
+
+  const { positions, longest } = calculateStreaks(days, '2028-12-31')
+
+  expect(longest).toBe(365 + 366)
+  expect([...positions]).toEqual(days.map((day, index) => [day, index + 1]))
 })

@@ -17,3 +17,8 @@
   color: var(--color-error);
   background: var(--color-surface);
 }
+
+/* Keeps whatever the keyboard moves to from ending up underneath it. */
+:root:has(.saveError) {
+  scroll-padding-top: 7rem;
+}

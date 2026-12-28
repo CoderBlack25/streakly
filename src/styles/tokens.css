@@ -12,7 +12,7 @@
 
   /* Heatmap: an empty day, then four steps that darken as a streak grows. */
   --color-day-empty: #e6ecef;
-  --color-day-1: #5f95a7; /* day 1 */
+  --color-day-1: #588ea0; /* day 1 */
   --color-day-2: #3a788d; /* days 2-3 */
   --color-day-3: #1d586d; /* days 4-6 */
   --color-day-4: #0a3342; /* day 7 onward */
@@ -27,4 +27,11 @@
   --color-error: #a3262a;
 
   --font-body: 'Atkinson Hyperlegible Next Variable', system-ui, sans-serif;
+}
+
+/* Stronger outlines for people who ask their device for more contrast. */
+@media (prefers-contrast: more) {
+  :root {
+    --color-line: var(--color-text-muted);
+  }
 }

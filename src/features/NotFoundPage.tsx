@@ -6,7 +6,8 @@ export function NotFoundPage() {
 
   return (
     <main className="page">
-      <h1>Page not found</h1>
+      {/* tabIndex -1 lets usePageChange() move focus here. */}
+      <h1 tabIndex={-1}>Page not found</h1>
       <p>There is no habit or page at this address.</p>
       <p>
         <Link to="/">All habits</Link>

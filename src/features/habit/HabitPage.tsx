@@ -1,10 +1,10 @@
-import { useCallback, useId, useMemo } from 'react'
+import { useCallback, useId, useMemo, useState } from 'react'
 import { Link, useParams } from 'react-router'
 import { WarningIcon } from '../../components/icons.tsx'
 import { LoadStatus, SaveError } from '../../components/PageStatus.tsx'
 import { TodayToggle } from '../../components/TodayToggle.tsx'
 import { usePageTitle } from '../../components/usePageTitle.ts'
-import type { CalendarDay } from '../../domain/calendarDay.ts'
+import { formatDay, type CalendarDay } from '../../domain/calendarDay.ts'
 import type { Habit } from '../../domain/habit.ts'
 import { calculateStreaks, type Streaks } from '../../domain/streaks.ts'
 import { useHabits, type HabitsActions } from '../../state/HabitsContext.ts'
@@ -64,6 +64,7 @@ function HabitDetails({
   usePageTitle(`${habit.name} | Habit tracker`)
   const [weekStart, setWeekStart] = useWeekStart()
   const heatmapHeadingId = useId()
+  const [lastToggledDay, setLastToggledDay] = useState<CalendarDay | null>(null)
 
   // The streak, the heatmap and the history all read this one result, so they
   // always change together, in the same render.
@@ -73,8 +74,10 @@ function HabitDetails({
   )
 
   const toggleDay = useCallback(
-    (day: CalendarDay, wasDone: boolean) =>
-      actions.toggleDay(habit.id, day, wasDone),
+    (day: CalendarDay, wasDone: boolean) => {
+      actions.toggleDay(habit.id, day, wasDone)
+      setLastToggledDay(day)
+    },
     [actions, habit.id],
   )
 
@@ -83,7 +86,10 @@ function HabitDetails({
       <nav>
         <Link to="/">All habits</Link>
       </nav>
-      <h1 className={styles.title}>{habit.name}</h1>
+      {/* tabIndex -1 lets usePageChange() move focus here. */}
+      <h1 className={styles.title} tabIndex={-1}>
+        {habit.name}
+      </h1>
       <SaveError message={error} />
       {habit.archived && (
         <div className={styles.archived}>
@@ -139,8 +145,22 @@ function HabitDetails({
         onToggle={toggleDay}
       />
       <HistoryList positions={streaks.positions} onToggle={toggleDay} />
+      {/* A screen reader reads this out whenever its text changes. The text comes
+          from the current streaks, so if saving fails it corrects itself. */}
+      <p role="status" className="visually-hidden">
+        {lastToggledDay && describeChange(lastToggledDay, streaks)}
+      </p>
     </main>
   )
+}
+
+function describeChange(
+  day: CalendarDay,
+  { positions, current }: Streaks,
+): string {
+  const change = positions.has(day) ? 'marked as done' : 'unmarked'
+  const unit = current === 1 ? 'day' : 'days'
+  return `${formatDay(day)} ${change}. Current streak: ${current} ${unit}.`
 }
 
 function describeStatus({ status, current }: Streaks): string {

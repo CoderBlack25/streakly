@@ -1,4 +1,9 @@
-import { addCalendarDays, type CalendarDay } from './calendarDay.ts'
+import { addDays, parseISO } from 'date-fns'
+import {
+  addCalendarDays,
+  toCalendarDay,
+  type CalendarDay,
+} from './calendarDay.ts'
 
 // The rules behind this file are in docs/streak-rules.md.
 
@@ -64,13 +69,22 @@ function findPositions(
 
   const positions = new Map<CalendarDay, number>()
   let position = 0
-  // The only day that would continue the run we are currently counting.
+  // The only day that would continue the run we are currently counting, both as
+  // a date to count on from and as text to compare with.
+  let nextDate: Date | undefined
   let nextInRun: CalendarDay | undefined
 
   for (const day of sortedDays) {
-    position = day === nextInRun ? position + 1 : 1
+    // undefined when this day starts a new run.
+    const knownDate = day === nextInRun ? nextDate : undefined
+    position = knownDate ? position + 1 : 1
     positions.set(day, position)
-    nextInRun = addCalendarDays(day, 1)
+
+    // addCalendarDays(day, 1) would do the same as these lines, but it reads the
+    // text as a date every time, which is the slowest part. While a run
+    // continues we already have that date, so only its first day is read.
+    nextDate = addDays(knownDate ?? parseISO(day), 1)
+    nextInRun = toCalendarDay(nextDate)
   }
 
   return positions

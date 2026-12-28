@@ -353,6 +353,47 @@ describe('history', () => {
   })
 })
 
+describe('what a screen reader is told', () => {
+  test('says nothing until something changes', async () => {
+    await openPage(await seedStore([{ name: 'Read', done: [today] }]))
+
+    expect(screen.getByRole('status')).toBeEmptyDOMElement()
+  })
+
+  test('names the day and the new streak after each change', async () => {
+    const user = await openPage(
+      await seedStore([{ name: 'Read', done: [today] }]),
+    )
+
+    await user.click(getCell('Sunday 27 December 2026'))
+    expect(screen.getByRole('status')).toHaveTextContent(
+      'Sunday 27 December 2026 marked as done. Current streak: 2 days.',
+    )
+
+    await user.click(
+      screen.getByRole('button', { name: 'Unmark Sunday 27 December 2026' }),
+    )
+    expect(screen.getByRole('status')).toHaveTextContent(
+      'Sunday 27 December 2026 unmarked. Current streak: 1 day.',
+    )
+  })
+
+  test('corrects itself when saving fails', async () => {
+    const store = await seedStore([{ name: 'Read' }])
+    vi.spyOn(store, 'addCompletion').mockRejectedValueOnce(
+      new StorageError('saveFailed', undefined),
+    )
+    const user = await openPage(store)
+
+    await user.click(getCell('Monday 28 December 2026'))
+
+    await screen.findByRole('alert')
+    expect(screen.getByRole('status')).toHaveTextContent(
+      'Monday 28 December 2026 unmarked. Current streak: 0 days.',
+    )
+  })
+})
+
 describe('getting around', () => {
   test('opens from the overview and goes back', async () => {
     const user = await openPage(await seedStore([{ name: 'Read' }]), {

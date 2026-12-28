@@ -106,6 +106,37 @@ a {
   stroke: none;
 }
 
+/*
+ * High-contrast mode in Windows replaces page colours with a few the user has
+ * chosen, but leaves drawings alone. On a black background our darkest days
+ * would vanish, so draw them in the user's text colour instead. The longer the
+ * run, the more solid the day.
+ */
+@media (forced-colors: active) {
+  .day,
+  .day[data-shade] {
+    fill: CanvasText;
+    fill-opacity: 0;
+    stroke: CanvasText;
+  }
+
+  .day[data-shade='1'] {
+    fill-opacity: 0.4;
+  }
+
+  .day[data-shade='2'] {
+    fill-opacity: 0.6;
+  }
+
+  .day[data-shade='3'] {
+    fill-opacity: 0.8;
+  }
+
+  .day[data-shade='4'] {
+    fill-opacity: 1;
+  }
+}
+
 /* Hidden from view but still read out by screen readers. */
 .visually-hidden {
   position: absolute;

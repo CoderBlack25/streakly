@@ -1,4 +1,5 @@
 import { Route, Routes } from 'react-router'
+import { usePageChange } from './components/usePageChange.ts'
 import type { CalendarDay } from './domain/calendarDay.ts'
 import { HabitPage } from './features/habit/HabitPage.tsx'
 import { NotFoundPage } from './features/NotFoundPage.tsx'
@@ -6,6 +7,8 @@ import { OverviewPage } from './features/overview/OverviewPage.tsx'
 
 /** Chooses the page for the current address. */
 export function AppRoutes({ today }: { today: CalendarDay }) {
+  usePageChange()
+
   return (
     <Routes>
       <Route path="/" element={<OverviewPage today={today} />} />

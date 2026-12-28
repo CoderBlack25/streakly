@@ -47,6 +47,10 @@
   gap: 0.375rem;
 }
 
+.today svg {
+  flex: none;
+}
+
 .today p[data-status='atRisk'] {
   color: var(--color-risk);
 }
@@ -170,6 +174,7 @@
 
 .history li {
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
   align-items: center;
   gap: 1rem;
@@ -177,8 +182,10 @@
   border-top: 1px solid var(--color-line);
 }
 
+/* The button moves below the date only when there is less than 8rem for it. */
 .history p {
   display: flex;
+  flex: 1 1 8rem;
   flex-wrap: wrap;
   gap: 0 1rem;
 }
