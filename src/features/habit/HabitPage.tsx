@@ -7,7 +7,7 @@ import { usePageTitle } from '../../components/usePageTitle.ts'
 import { formatDay, type CalendarDay } from '../../domain/calendarDay.ts'
 import type { Habit } from '../../domain/habit.ts'
 import { calculateStreaks, type Streaks } from '../../domain/streaks.ts'
-import { useHabits, type HabitsActions } from '../../state/HabitsContext.ts'
+import { useHabits, type HabitsActions } from '../../state/useHabits.ts'
 import { useWeekStart } from '../../state/useWeekStart.ts'
 import { NotFoundPage } from '../NotFoundPage.tsx'
 import styles from './habit.module.css'
@@ -22,7 +22,8 @@ const NO_DAYS: ReadonlySet<CalendarDay> = new Set()
 /** Finds the habit named in the address, such as /habits/123. */
 export function HabitPage({ today }: { today: CalendarDay }) {
   const { habitId } = useParams()
-  const { state, actions } = useHabits()
+  const state = useHabits((store) => store.state)
+  const actions = useHabits((store) => store.actions)
 
   if (state.status !== 'ready') {
     return (

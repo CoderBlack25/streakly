@@ -1,4 +1,4 @@
-import type { HabitsState } from '../state/habitsReducer.ts'
+import type { HabitsState } from '../state/useHabits.ts'
 import styles from './PageStatus.module.css'
 
 interface LoadStatusProps {

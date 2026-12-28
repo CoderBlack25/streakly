@@ -1,7 +1,7 @@
 import { fireEvent, render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
 import { expect, test, vi } from 'vitest'
-import { HabitsProvider } from '../../state/HabitsProvider.tsx'
+import { useHabits } from '../../state/useHabits.ts'
 import { seedStore } from '../../test/seedStore.ts'
 import { OverviewPage } from './OverviewPage.tsx'
 import { RecentDays } from './RecentDays.tsx'
@@ -18,11 +18,10 @@ test('marking one habit renders only its own row', async () => {
     { name: 'Run' },
     { name: 'Write' },
   ])
+  void useHabits.getState().actions.start(store)
   render(
     <MemoryRouter>
-      <HabitsProvider store={store}>
-        <OverviewPage today="2026-12-28" />
-      </HabitsProvider>
+      <OverviewPage today="2026-12-28" />
     </MemoryRouter>,
   )
   const toggle = await screen.findByRole('button', {

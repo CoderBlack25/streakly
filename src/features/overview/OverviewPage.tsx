@@ -4,7 +4,7 @@ import { LoadStatus, SaveError } from '../../components/PageStatus.tsx'
 import { usePageTitle } from '../../components/usePageTitle.ts'
 import type { CalendarDay } from '../../domain/calendarDay.ts'
 import type { Habit } from '../../domain/habit.ts'
-import { useHabits } from '../../state/HabitsContext.ts'
+import { useHabits } from '../../state/useHabits.ts'
 import { requestPersistentStorage } from '../../storage/persistentStorage.ts'
 import { ArchivedHabits } from './ArchivedHabits.tsx'
 import { HabitNameForm } from './HabitNameForm.tsx'
@@ -21,7 +21,8 @@ interface OverviewPageProps {
 
 export function OverviewPage({ today }: OverviewPageProps) {
   usePageTitle('Habit tracker')
-  const { state, actions } = useHabits()
+  const state = useHabits((store) => store.state)
+  const actions = useHabits((store) => store.actions)
   const heading = useRef<HTMLHeadingElement>(null)
   // Read out by screen readers when something changes that they'd miss.
   const [announcement, setAnnouncement] = useState('')

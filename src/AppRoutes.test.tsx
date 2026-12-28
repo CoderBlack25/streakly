@@ -3,7 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { MemoryRouter, useNavigate } from 'react-router'
 import { expect, test, vi } from 'vitest'
 import { AppRoutes } from './AppRoutes.tsx'
-import { HabitsProvider } from './state/HabitsProvider.tsx'
+import { useHabits } from './state/useHabits.ts'
 import { seedStore } from './test/seedStore.ts'
 
 /** Stands in for the browser's own Back button. */
@@ -14,12 +14,11 @@ function BackButton() {
 
 async function openOverview() {
   const store = await seedStore([{ name: 'Read' }])
+  void useHabits.getState().actions.start(store)
   render(
     <MemoryRouter>
-      <HabitsProvider store={store}>
-        <AppRoutes today="2026-12-28" />
-        <BackButton />
-      </HabitsProvider>
+      <AppRoutes today="2026-12-28" />
+      <BackButton />
     </MemoryRouter>,
   )
   await screen.findByRole('link', { name: 'Read' })

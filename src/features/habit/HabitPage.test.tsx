@@ -5,7 +5,7 @@ import { MemoryRouter } from 'react-router'
 import { describe, expect, test, vi } from 'vitest'
 import { AppRoutes } from '../../AppRoutes.tsx'
 import { addCalendarDays, type CalendarDay } from '../../domain/calendarDay.ts'
-import { HabitsProvider } from '../../state/HabitsProvider.tsx'
+import { useHabits } from '../../state/useHabits.ts'
 import { createHabitStore, type HabitStore } from '../../storage/habitStore.ts'
 import { StorageError } from '../../storage/storageError.ts'
 import { seedStore } from '../../test/seedStore.ts'
@@ -17,14 +17,11 @@ async function openPage(
   store: HabitStore,
   { path = '/habits/Read', onCommit = () => {} } = {},
 ) {
+  void useHabits.getState().actions.start(store)
   render(
     <MemoryRouter initialEntries={[path]}>
-      {/* Outside the provider, because React doesn't tell a Profiler about
-          changes that reach the components inside it only through context. */}
       <Profiler id="page" onRender={onCommit}>
-        <HabitsProvider store={store}>
-          <AppRoutes today={today} />
-        </HabitsProvider>
+        <AppRoutes today={today} />
       </Profiler>
     </MemoryRouter>,
   )

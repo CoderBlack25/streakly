@@ -2,7 +2,7 @@ import { act, render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
 import { afterEach, expect, test, vi } from 'vitest'
 import App from './App.tsx'
-import { HabitsProvider } from './state/HabitsProvider.tsx'
+import { useHabits } from './state/useHabits.ts'
 import { seedStore } from './test/seedStore.ts'
 
 afterEach(() => {
@@ -14,11 +14,10 @@ test('a safe streak becomes at risk when midnight passes', async () => {
   // Only the clock and timeouts are faked: IndexedDB needs the rest to work.
   vi.useFakeTimers({ toFake: ['Date', 'setTimeout', 'clearTimeout'] })
   vi.setSystemTime(new Date(2026, 11, 28, 23, 59, 50))
+  void useHabits.getState().actions.start(store)
   render(
     <MemoryRouter>
-      <HabitsProvider store={store}>
-        <App />
-      </HabitsProvider>
+      <App />
     </MemoryRouter>,
   )
   await vi.waitFor(() => screen.getByText('Done today'))
