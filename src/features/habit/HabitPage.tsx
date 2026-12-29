@@ -62,7 +62,7 @@ function HabitDetails({
   today,
   actions,
 }: HabitDetailsProps) {
-  usePageTitle(`${habit.name} | Habit tracker`)
+  usePageTitle(habit.name)
   const [weekStart, setWeekStart] = useWeekStart()
   const heatmapHeadingId = useId()
   const [lastToggledDay, setLastToggledDay] = useState<CalendarDay | null>(null)

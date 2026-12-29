@@ -21,12 +21,12 @@
   --color-on-action: #ffffff;
   --color-focus: #1d586d;
 
-  /* Always shown with words or an icon, never as colour alone. */
+  /* Always shown with words or an icon, never as color alone. */
   --color-risk: #8f4a00;
   --color-risk-surface: #fbf0e2;
   --color-error: #a3262a;
 
-  --font-body: 'Atkinson Hyperlegible Next Variable', system-ui, sans-serif;
+  --font-body: "Atkinson Hyperlegible Next Variable", system-ui, sans-serif;
 }
 
 /* Stronger outlines for people who ask their device for more contrast. */

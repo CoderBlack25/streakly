@@ -2,6 +2,8 @@ import { openDB, type DBSchema, type IDBPDatabase } from 'idb'
 import type { CalendarDay } from '../domain/calendarDay.ts'
 import type { Completion, Habit } from '../domain/habit.ts'
 
+// The app's name before it was called Streakly. Never change this: browsers find
+// saved habits by it, so with a new name everyone's history would seem to vanish.
 export const DATABASE_NAME = 'habit-tracker'
 const DATABASE_VERSION = 1
 

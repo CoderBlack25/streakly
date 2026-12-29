@@ -2,7 +2,7 @@ import { Link } from 'react-router'
 import { usePageTitle } from '../components/usePageTitle.ts'
 
 export function NotFoundPage() {
-  usePageTitle('Page not found | Habit tracker')
+  usePageTitle('Page not found')
 
   return (
     <main className="page">

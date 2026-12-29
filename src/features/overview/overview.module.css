@@ -2,6 +2,29 @@
   max-width: 48rem;
 }
 
+/*
+ * The image has empty space around the lettering: 4.5% of its width on the left
+ * and 6.5% above and below. The negative margins cancel it out, so the logo
+ * lines up with the heading under it.
+ */
+.logo {
+  --logo-width: 9rem;
+
+  display: block;
+  width: var(--logo-width);
+  height: auto;
+  margin: calc(var(--logo-width) * -0.065) 0
+    calc(1.25rem - var(--logo-width) * 0.065)
+    calc(var(--logo-width) * -0.045);
+}
+
+/* High-contrast mode doesn't recolour images, and teal is hard to see on black. */
+@media (forced-colors: active) and (prefers-color-scheme: dark) {
+  .logo {
+    filter: brightness(0) invert(1);
+  }
+}
+
 .header {
   display: flex;
   flex-wrap: wrap;

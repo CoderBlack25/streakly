@@ -1,4 +1,4 @@
-# Habit tracker
+# Streakly
 
 A web app for building daily habits. Each habit has a streak and a heatmap of the
 last 12 months, so your consistency is something you can see.

@@ -54,3 +54,13 @@ test('going back moves focus, but lets the browser restore the scrolling', async
   expect(heading('Today')).toHaveFocus()
   expect(window.scrollTo).not.toHaveBeenCalled()
 })
+
+test('names the app on the main page and in the title of every page', async () => {
+  const user = await openOverview()
+  expect(screen.getByRole('img', { name: 'Streakly' })).toBeInTheDocument()
+  expect(document.title).toBe('Streakly')
+
+  await user.click(screen.getByRole('link', { name: 'Read' }))
+
+  expect(document.title).toBe('Read | Streakly')
+})

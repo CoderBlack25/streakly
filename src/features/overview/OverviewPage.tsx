@@ -1,7 +1,8 @@
 import { format, parseISO } from 'date-fns'
 import { useCallback, useRef, useState, type KeyboardEvent } from 'react'
+import logo from '../../assets/streakly-wordmark.png'
 import { LoadStatus, SaveError } from '../../components/PageStatus.tsx'
-import { usePageTitle } from '../../components/usePageTitle.ts'
+import { APP_NAME, usePageTitle } from '../../components/usePageTitle.ts'
 import type { CalendarDay } from '../../domain/calendarDay.ts'
 import type { Habit } from '../../domain/habit.ts'
 import { useHabits } from '../../state/useHabits.ts'
@@ -20,7 +21,7 @@ interface OverviewPageProps {
 }
 
 export function OverviewPage({ today }: OverviewPageProps) {
-  usePageTitle('Habit tracker')
+  usePageTitle()
   const state = useHabits((store) => store.state)
   const actions = useHabits((store) => store.actions)
   const heading = useRef<HTMLHeadingElement>(null)
@@ -102,6 +103,15 @@ export function OverviewPage({ today }: OverviewPageProps) {
 
   return (
     <main className={`page ${styles.overview}`}>
+      {/* The real size of the image. It tells the browser the logo's shape, so
+          the page doesn't jump when it loads. CSS sets the size on screen. */}
+      <img
+        className={styles.logo}
+        src={logo}
+        alt={APP_NAME}
+        width={600}
+        height={189}
+      />
       <header className={styles.header}>
         {/* tabIndex -1 lets code move focus here without adding a Tab stop. */}
         <h1 ref={heading} tabIndex={-1}>
