@@ -1,30 +1,37 @@
 /*
- * Every colour in the app is named here by its purpose. Components use the
- * names, never the hex values, so a dark theme could later be added by giving
- * these same names different values.
+ * Every color in the app is named here by its purpose. Components use the
+ * names, never the hex values, so they work in both themes without knowing
+ * which one is showing.
+ *
+ * light-dark(a, b) is a in the light theme and b in the dark one. Which theme
+ * that is comes from "color-scheme" in global.css.
  */
 :root {
-  --color-page: #f7f9fa;
-  --color-surface: #ffffff;
-  --color-text: #13262e;
-  --color-text-muted: #51656e;
-  --color-line: #c9d4d9;
+  --color-page: light-dark(#f7f9fa, #0e191e);
+  --color-surface: light-dark(#ffffff, #16252c);
+  --color-text: light-dark(#13262e, #e8f0f3);
+  --color-text-muted: light-dark(#51656e, #a4b7bf);
+  --color-line: light-dark(#c9d4d9, #3a4e57);
 
-  /* Heatmap: an empty day, then four steps that darken as a streak grows. */
-  --color-day-empty: #e6ecef;
-  --color-day-1: #588ea0; /* day 1 */
-  --color-day-2: #3a788d; /* days 2-3 */
-  --color-day-3: #1d586d; /* days 4-6 */
-  --color-day-4: #0a3342; /* day 7 onward */
+  /*
+   * Heatmap: an empty day, then four steps that stand out more as a streak
+   * grows. That means darker on a light page, but brighter on a dark one.
+   */
+  --color-day-empty: light-dark(#e6ecef, #1f3038);
+  --color-day-1: light-dark(#588ea0, #4a8397); /* day 1 */
+  --color-day-2: light-dark(#3a788d, #6ca9bc); /* days 2-3 */
+  --color-day-3: light-dark(#1d586d, #9acddb); /* days 4-6 */
+  --color-day-4: light-dark(#0a3342, #daf3f9); /* day 7 onward */
 
-  --color-action: #1d586d;
-  --color-on-action: #ffffff;
-  --color-focus: #1d586d;
+  --color-action: light-dark(#1d586d, #8cc6d7);
+  --color-action-hover: light-dark(#0a3342, #bfe3ec);
+  --color-on-action: light-dark(#ffffff, #0e191e);
+  --color-focus: light-dark(#1d586d, #8cc6d7);
 
   /* Always shown with words or an icon, never as color alone. */
-  --color-risk: #8f4a00;
-  --color-risk-surface: #fbf0e2;
-  --color-error: #a3262a;
+  --color-risk: light-dark(#8f4a00, #f0b26a);
+  --color-risk-surface: light-dark(#fbf0e2, #35260f);
+  --color-error: light-dark(#a3262a, #ff9d9d);
 
   --font-body: "Atkinson Hyperlegible Next Variable", system-ui, sans-serif;
 }

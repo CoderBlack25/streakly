@@ -2,24 +2,25 @@ import { useId, useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
 import { formatDay, type CalendarDay } from '../../domain/calendarDay.ts'
 import type { Streaks } from '../../domain/streaks.ts'
+import { describePosition } from '../../domain/streakText.ts'
 import styles from './habit.module.css'
 
 const DAYS_PER_STEP = 30
 
 interface HistoryListProps {
-  positions: Streaks['positions']
+  streaks: Streaks
   onToggle: (day: CalendarDay, wasDone: boolean) => void
 }
 
 /** Every done day as text, for anyone who can't use or doesn't want a heatmap. */
-export function HistoryList({ positions, onToggle }: HistoryListProps) {
+export function HistoryList({ streaks, onToggle }: HistoryListProps) {
   const [visibleCount, setVisibleCount] = useState(DAYS_PER_STEP)
   const headingId = useId()
   const heading = useRef<HTMLHeadingElement>(null)
   const list = useRef<HTMLUListElement>(null)
 
   // positions runs from the oldest day to the newest, so turn it round.
-  const newestFirst = [...positions].reverse()
+  const newestFirst = [...streaks.positions].reverse()
 
   function unmark(day: CalendarDay) {
     onToggle(day, true)
@@ -46,7 +47,9 @@ export function HistoryList({ positions, onToggle }: HistoryListProps) {
             <li key={day}>
               <p>
                 {formatDay(day)}{' '}
-                <span className={styles.muted}>Day {position} of a streak</span>
+                <span className={styles.muted}>
+                  {describePosition(position, streaks.unit)}
+                </span>
               </p>
               <button
                 type="button"

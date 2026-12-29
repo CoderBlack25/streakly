@@ -9,6 +9,18 @@
       content="Build a daily habit and see your consistency, one day at a time."
     />
     <title>Streakly</title>
+    <script>
+      // The rest of the app loads after the page first shows. Setting the theme
+      // here stops the wrong one from flashing. useSettings.ts saves it.
+      try {
+        const theme = localStorage.getItem('theme')
+        if (theme === 'light' || theme === 'dark') {
+          document.documentElement.dataset.theme = theme
+        }
+      } catch {
+        // Storage is blocked, so follow the device.
+      }
+    </script>
   </head>
   <body>
     <div id="root"></div>

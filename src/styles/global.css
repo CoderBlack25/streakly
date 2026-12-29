@@ -5,11 +5,24 @@
 }
 
 :root {
-  color-scheme: light;
+  /*
+   * Follows the device. It also decides the browser's own parts, such as
+   * scrollbars and the date picker.
+   */
+  color-scheme: light dark;
   font-family: var(--font-body);
   line-height: 1.5;
   color: var(--color-text);
   background: var(--color-page);
+}
+
+/* Set on <html> when the user has chosen a theme in Settings. */
+:root[data-theme='light'] {
+  color-scheme: light;
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
 }
 
 body {
@@ -74,7 +87,7 @@ a {
 }
 
 .button-primary:hover {
-  background: var(--color-day-4);
+  background: var(--color-action-hover);
 }
 
 /*

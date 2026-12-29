@@ -1,0 +1,32 @@
+.settings {
+  max-width: 48rem;
+}
+
+.title {
+  margin: 0.5rem 0 1.5rem;
+  font-size: 1.75rem;
+}
+
+.section {
+  padding: 1.25rem 0;
+  border-top: 1px solid var(--color-line);
+}
+
+/* Matches the names of the other settings. */
+.heading {
+  font-size: 1.125rem;
+  font-weight: 600;
+}
+
+.section button {
+  margin: 0.75rem 0;
+}
+
+.muted {
+  font-size: 0.9375rem;
+  color: var(--color-text-muted);
+}
+
+.error {
+  color: var(--color-error);
+}

@@ -5,22 +5,32 @@ import { WarningIcon } from '../../components/icons.tsx'
 import { TodayToggle } from '../../components/TodayToggle.tsx'
 import type { CalendarDay } from '../../domain/calendarDay.ts'
 import type { Habit } from '../../domain/habit.ts'
-import { calculateStreaks, type StreakStatus } from '../../domain/streaks.ts'
+import { calculateHabitStreaks } from '../../domain/habitStreaks.ts'
+import type { WeekStart } from '../../domain/heatmapGrid.ts'
+import type { Streaks, StreakStatus } from '../../domain/streaks.ts'
+import { describeWeek, unitFor } from '../../domain/streakText.ts'
 import type { HabitsActions } from '../../state/useHabits.ts'
-import { HabitNameForm } from './HabitNameForm.tsx'
+import { HabitForm, type HabitDetails } from './HabitForm.tsx'
 import styles from './overview.module.css'
 import { RecentDays } from './RecentDays.tsx'
 
-const statusText: Record<StreakStatus, string> = {
+const dailyStatusText: Record<StreakStatus, string> = {
   safe: 'Done today',
   atRisk: 'At risk: not done today',
   none: 'Not done today',
+}
+
+function describeStatus({ status, thisWeek }: Streaks): string {
+  if (!thisWeek) return dailyStatusText[status]
+  const progress = describeWeek(thisWeek)
+  return status === 'atRisk' ? `At risk: ${progress}` : progress
 }
 
 interface HabitRowProps {
   habit: Habit
   completedDays: ReadonlySet<CalendarDay>
   today: CalendarDay
+  weekStart: WeekStart
   actions: HabitsActions
   onArchived: (habit: Habit) => void
 }
@@ -31,6 +41,7 @@ export const HabitRow = memo(function HabitRow({
   habit,
   completedDays,
   today,
+  weekStart,
   actions,
   onArchived,
 }: HabitRowProps) {
@@ -38,10 +49,10 @@ export const HabitRow = memo(function HabitRow({
   const editButton = useRef<HTMLButtonElement>(null)
   // Worked out from the completions every time they change, and never stored.
   const streaks = useMemo(
-    () => calculateStreaks(completedDays, today),
-    [completedDays, today],
+    () =>
+      calculateHabitStreaks(habit.daysPerWeek, completedDays, today, weekStart),
+    [habit.daysPerWeek, completedDays, today, weekStart],
   )
-  const isDone = streaks.status === 'safe'
 
   function closeEditor() {
     // React normally updates the page a moment later. flushSync makes it happen
@@ -50,8 +61,8 @@ export const HabitRow = memo(function HabitRow({
     editButton.current?.focus()
   }
 
-  async function rename(name: string) {
-    await actions.saveHabit({ ...habit, name })
+  async function save(details: HabitDetails) {
+    await actions.saveHabit({ ...habit, ...details })
     closeEditor()
   }
 
@@ -63,12 +74,11 @@ export const HabitRow = memo(function HabitRow({
   if (isEditing) {
     return (
       <li className={styles.editingRow}>
-        <HabitNameForm
+        <HabitForm
           label="Habit name"
           submitLabel="Save"
-          initialName={habit.name}
-          autoFocus
-          onSave={rename}
+          habit={habit}
+          onSave={save}
           onCancel={closeEditor}
         >
           <button type="button" className="button" onClick={closeEditor}>
@@ -81,7 +91,7 @@ export const HabitRow = memo(function HabitRow({
           >
             Archive
           </button>
-        </HabitNameForm>
+        </HabitForm>
       </li>
     )
   }
@@ -90,8 +100,10 @@ export const HabitRow = memo(function HabitRow({
     <li className={styles.row}>
       <TodayToggle
         habitName={habit.name}
-        isDone={isDone}
-        onToggle={() => actions.toggleDay(habit.id, today, isDone)}
+        isDone={streaks.isDoneToday}
+        onToggle={() =>
+          actions.toggleDay(habit.id, today, streaks.isDoneToday)
+        }
       />
       <div className={styles.text}>
         <h2 className={styles.name}>
@@ -99,7 +111,7 @@ export const HabitRow = memo(function HabitRow({
         </h2>
         <p className={styles.status} data-status={streaks.status}>
           {streaks.status === 'atRisk' && <WarningIcon />}
-          <span>{statusText[streaks.status]}</span>
+          <span>{describeStatus(streaks)}</span>
         </p>
       </div>
       <div className={styles.recentDays}>
@@ -107,7 +119,7 @@ export const HabitRow = memo(function HabitRow({
       </div>
       <p className={styles.streak}>
         <strong>{streaks.current}</strong>{' '}
-        <span>{streaks.current === 1 ? 'day' : 'days'}</span>
+        <span>{unitFor(streaks.current, streaks.unit)}</span>
       </p>
       <button
         type="button"

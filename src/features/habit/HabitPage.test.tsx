@@ -15,13 +15,17 @@ const today = '2026-12-28'
 /** Opens the page of the habit called "Read" and waits for it to load. */
 async function openPage(
   store: HabitStore,
-  { path = '/habits/Read', onCommit = () => {} } = {},
+  {
+    path = '/habits/Read',
+    onCommit = () => {},
+    day = today as CalendarDay,
+  } = {},
 ) {
   void useHabits.getState().actions.start(store)
   render(
     <MemoryRouter initialEntries={[path]}>
       <Profiler id="page" onRender={onCommit}>
-        <AppRoutes today={today} />
+        <AppRoutes today={day} />
       </Profiler>
     </MemoryRouter>,
   )
@@ -158,29 +162,6 @@ describe('heatmap', () => {
       '0',
     )
     expect(currentStreak()).toBe('1 day streak')
-  })
-
-  test('starts weeks on Monday, and remembers a change to Sunday', async () => {
-    const store = await seedStore([{ name: 'Read' }])
-    const user = await openPage(store)
-    const rowOfToday = () => {
-      const row = getCell('Monday 28 December 2026').closest('[role="row"]')
-      return screen.getAllByRole('row').findIndex((other) => other === row)
-    }
-    expect(screen.getByRole('radio', { name: 'Monday' })).toBeChecked()
-    expect(rowOfToday()).toBe(0)
-
-    await user.click(screen.getByRole('radio', { name: 'Sunday' }))
-
-    expect(rowOfToday()).toBe(1)
-    expect(localStorage.getItem('week-start')).toBe('sunday')
-  })
-
-  test('uses the week start saved earlier', async () => {
-    localStorage.setItem('week-start', 'sunday')
-    await openPage(await seedStore([{ name: 'Read' }]))
-
-    expect(screen.getByRole('radio', { name: 'Sunday' })).toBeChecked()
   })
 })
 
@@ -446,5 +427,88 @@ describe('getting around', () => {
         screen.queryByText('This habit is archived.'),
       ).not.toBeInTheDocument()
     })
+  })
+})
+
+describe('a weekly goal', () => {
+  // Three days in each of the weeks starting on Monday 14 and 21 December.
+  const twoGoodWeeks: CalendarDay[] = [
+    '2026-12-14',
+    '2026-12-16',
+    '2026-12-18',
+    '2026-12-21',
+    '2026-12-23',
+    '2026-12-25',
+  ]
+  const openWeekly = async (
+    done: CalendarDay[],
+    options?: Parameters<typeof openPage>[1],
+  ) => openPage(await seedStore([{ name: 'Read', daysPerWeek: 3, done }]), options)
+
+  const currentWeeks = () =>
+    screen.getByText('week streak').parentElement?.textContent
+
+  test('counts streaks in weeks everywhere on the page', async () => {
+    await openWeekly([...twoGoodWeeks, '2026-12-01'])
+
+    expect(currentWeeks()).toBe('2 week streak')
+    expect(screen.getByText('Longest: 2 weeks')).toBeInTheDocument()
+    expect(screen.getByText('0 of 3 days this week.')).toBeInTheDocument()
+    expect(screen.getByText('Weeks 2 to 3')).toBeInTheDocument()
+    expect(screen.getByText('Week 1, or goal missed')).toBeInTheDocument()
+
+    const lines = history()
+      .getAllByRole('listitem')
+      .map((item) => item.querySelector('p')?.textContent)
+    expect(lines[0]).toBe('Friday 25 December 2026 Week 2 of a streak')
+    expect(lines.at(-1)).toBe('Tuesday 1 December 2026 Goal missed that week')
+  })
+
+  test('shades a done day in a missed week, so it is not shown as empty', async () => {
+    await openWeekly(['2026-12-01'])
+
+    expect(getCell('Tuesday 1 December 2026')).toHaveAttribute('data-shade', '1')
+    expect(getCell('Tuesday 1 December 2026')).toHaveAccessibleName(
+      'Tuesday 1 December 2026, 1 completion',
+    )
+  })
+
+  test('says when every day left is needed', async () => {
+    await openWeekly(twoGoodWeeks, { day: '2027-01-01' })
+
+    expect(
+      screen.getByText(
+        'At risk. 0 of 3 days this week, and every day left is needed.',
+      ),
+    ).toBeInTheDocument()
+  })
+
+  test('meeting the goal updates the heatmap and the streak in the same render', async () => {
+    const day = '2026-12-30'
+    const snapshots: string[] = []
+    const user = await openWeekly(
+      [...twoGoodWeeks, '2026-12-28', '2026-12-29'],
+      {
+        day,
+        onCommit: () => {
+          const cell = document.querySelector(`[data-day="${day}"]`)
+          const streak = screen.queryByText('week streak')?.parentElement
+          snapshots.push(
+            `${streak?.textContent}, today has shade ${cell?.getAttribute('data-shade')}`,
+          )
+        },
+      },
+    )
+    expect(currentWeeks()).toBe('2 week streak')
+    snapshots.length = 0
+
+    await user.click(
+      screen.getByRole('button', { name: 'Mark Read as done today' }),
+    )
+
+    expect(snapshots).toEqual(['3 week streak, today has shade 2'])
+    expect(screen.getByRole('status')).toHaveTextContent(
+      'Wednesday 30 December 2026 marked as done. Goal met: 3 days this week. Current streak: 3 weeks.',
+    )
   })
 })

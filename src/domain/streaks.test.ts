@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'vitest'
 import { daysOfYear } from '../test/daysOfYear.ts'
 import type { CalendarDay } from './calendarDay.ts'
-import { calculateStreaks, shadeLevel } from './streaks.ts'
+import { calculateStreaks, dayShade, shadeLevel } from './streaks.ts'
 
 const today = '2026-12-28'
 
@@ -140,6 +140,27 @@ describe('calculateStreaks', () => {
       '2026-12-28': 2,
     })
   })
+})
+
+test('says that it counts days, and whether today is done', () => {
+  expect(calculateStreaks(december(27, 28), today)).toMatchObject({
+    unit: 'day',
+    isDoneToday: true,
+  })
+  expect(calculateStreaks(december(27), today).isDoneToday).toBe(false)
+})
+
+test('dayShade tells a day in no streak from a day that is not done', () => {
+  // Position 0 is a done day in a week that missed its goal.
+  const positions = new Map<CalendarDay, number>([
+    ['2026-12-20', 0],
+    ['2026-12-21', 1],
+    ['2026-12-22', 7],
+  ])
+
+  expect(december(19, 20, 21, 22).map((day) => dayShade(positions, day))).toEqual(
+    [0, 1, 1, 4],
+  )
 })
 
 describe('shadeLevel', () => {

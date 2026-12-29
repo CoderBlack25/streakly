@@ -5,6 +5,7 @@ import 'fake-indexeddb/auto'
 import { cleanup } from '@testing-library/react'
 import { IDBFactory } from 'fake-indexeddb'
 import { afterEach, beforeEach, vi } from 'vitest'
+import { readSettings, useSettings } from '../state/useSettings.ts'
 
 // Give every test its own empty database.
 beforeEach(() => {
@@ -21,4 +22,7 @@ afterEach(() => {
   // Undo any failures a test simulated.
   vi.restoreAllMocks()
   vi.unstubAllGlobals()
+  // The settings store outlives each test, so put it back to the defaults.
+  useSettings.setState(readSettings())
+  document.documentElement.removeAttribute('data-theme')
 })

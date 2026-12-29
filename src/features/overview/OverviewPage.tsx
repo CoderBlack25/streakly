@@ -1,14 +1,16 @@
 import { format, parseISO } from 'date-fns'
 import { useCallback, useRef, useState, type KeyboardEvent } from 'react'
+import { Link } from 'react-router'
 import logo from '../../assets/streakly-wordmark.png'
 import { LoadStatus, SaveError } from '../../components/PageStatus.tsx'
 import { APP_NAME, usePageTitle } from '../../components/usePageTitle.ts'
 import type { CalendarDay } from '../../domain/calendarDay.ts'
 import type { Habit } from '../../domain/habit.ts'
 import { useHabits } from '../../state/useHabits.ts'
+import { useSettings } from '../../state/useSettings.ts'
 import { requestPersistentStorage } from '../../storage/persistentStorage.ts'
 import { ArchivedHabits } from './ArchivedHabits.tsx'
-import { HabitNameForm } from './HabitNameForm.tsx'
+import { HabitForm, type HabitDetails } from './HabitForm.tsx'
 import { HabitRow } from './HabitRow.tsx'
 import styles from './overview.module.css'
 
@@ -24,6 +26,7 @@ export function OverviewPage({ today }: OverviewPageProps) {
   usePageTitle()
   const state = useHabits((store) => store.state)
   const actions = useHabits((store) => store.actions)
+  const weekStart = useSettings((settings) => settings.weekStart)
   const heading = useRef<HTMLHeadingElement>(null)
   // Read out by screen readers when something changes that they'd miss.
   const [announcement, setAnnouncement] = useState('')
@@ -45,14 +48,14 @@ export function OverviewPage({ today }: OverviewPageProps) {
     if (isRestored) announceMove(`Restored ${habit.name}`)
   }
 
-  async function handleAdd(name: string, isFirstHabit: boolean) {
+  async function handleAdd(details: HabitDetails, isFirstHabit: boolean) {
     await actions.saveHabit({
       id: crypto.randomUUID(),
-      name,
+      ...details,
       createdOn: today,
       archived: false,
     })
-    setAnnouncement(`Added ${name}`)
+    setAnnouncement(`Added ${details.name}`)
     // Some browsers ask the user about this, so wait until there is something
     // worth protecting, and ask only once.
     if (isFirstHabit) void requestPersistentStorage()
@@ -72,7 +75,7 @@ export function OverviewPage({ today }: OverviewPageProps) {
         <SaveError message={error} />
         {activeHabits.length === 0 ? (
           <p className={styles.empty}>
-            No habits yet. Add one thing you want to do every day.
+            No habits yet. Add one thing you want to do regularly.
           </p>
         ) : (
           <ul className={styles.list} onKeyDown={moveBetweenToggles}>
@@ -82,16 +85,17 @@ export function OverviewPage({ today }: OverviewPageProps) {
                 habit={habit}
                 completedDays={completedDays.get(habit.id) ?? NO_DAYS}
                 today={today}
+                weekStart={weekStart}
                 actions={actions}
                 onArchived={handleArchived}
               />
             ))}
           </ul>
         )}
-        <HabitNameForm
+        <HabitForm
           label="New habit"
           submitLabel="Add habit"
-          onSave={(name) => handleAdd(name, habits.length === 0)}
+          onSave={(details) => handleAdd(details, habits.length === 0)}
         />
         <ArchivedHabits
           habits={archivedHabits}
@@ -120,6 +124,10 @@ export function OverviewPage({ today }: OverviewPageProps) {
         <p>{format(parseISO(today), 'EEEE d MMMM')}</p>
       </header>
       {renderContent()}
+      {/* At the end, so that the first press of Tab still reaches a habit. */}
+      <footer className={styles.footer}>
+        <Link to="/settings">Settings</Link>
+      </footer>
       <p role="status" className="visually-hidden">
         {announcement}
       </p>

@@ -1,5 +1,5 @@
 import { addCalendarDays, type CalendarDay } from '../../domain/calendarDay.ts'
-import { shadeLevel, type Streaks } from '../../domain/streaks.ts'
+import { dayShade, type Streaks } from '../../domain/streaks.ts'
 
 const DAY_COUNT = 14
 const CELL_SIZE = 10
@@ -31,7 +31,7 @@ export function RecentDays({ positions, today }: RecentDaysProps) {
         <rect
           key={day}
           className="day"
-          data-shade={shadeLevel(positions.get(day) ?? 0)}
+          data-shade={dayShade(positions, day)}
           // Moved in by 1 so that the outline isn't cut off at the edges.
           x={index * CELL_STEP + 1}
           y={1}

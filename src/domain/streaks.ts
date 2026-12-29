@@ -4,21 +4,33 @@ import {
   toCalendarDay,
   type CalendarDay,
 } from './calendarDay.ts'
+import type { WeeklyGoal } from './habit.ts'
 
 // The rules behind this file are in docs/streak-rules.md.
 
 /**
- * - safe: today is done.
- * - atRisk: today isn't done yet, but yesterday is, so the streak is still alive.
+ * - safe: the streak won't end today. For a daily habit, that means today is done.
+ * - atRisk: the streak is still alive, but ends unless today is done.
  * - none: there is no current streak.
  */
 export type StreakStatus = 'safe' | 'atRisk' | 'none'
 
+/** The result for one habit, whether its goal is daily or weekly. */
 export interface Streaks {
+  /** What current, longest and positions count. */
+  unit: 'day' | 'week'
   current: number
   longest: number
   status: StreakStatus
-  /** Each done day and its place in its own run: 1 for the first day, and so on. */
+  /** A weekly streak can be safe without this, so check it separately. */
+  isDoneToday: boolean
+  /** Progress towards a weekly goal. Daily habits don't have it. */
+  thisWeek?: { done: number; goal: WeeklyGoal }
+  /**
+   * Each done day and its place in its own run: 1 for the first day, and so on.
+   * For a weekly goal it is the place of the day's week, or 0 if that week
+   * missed the goal.
+   */
   positions: ReadonlyMap<CalendarDay, number>
 }
 
@@ -39,6 +51,7 @@ export function calculateStreaks(
   today: CalendarDay,
 ): Streaks {
   const positions = findPositions(completedDays, today)
+  const unit = 'day'
 
   let longest = 0
   for (const position of positions.values()) {
@@ -47,15 +60,36 @@ export function calculateStreaks(
 
   const endingToday = positions.get(today)
   if (endingToday !== undefined) {
-    return { current: endingToday, longest, status: 'safe', positions }
+    return {
+      unit,
+      current: endingToday,
+      longest,
+      status: 'safe',
+      isDoneToday: true,
+      positions,
+    }
   }
 
   const endingYesterday = positions.get(addCalendarDays(today, -1))
   if (endingYesterday !== undefined) {
-    return { current: endingYesterday, longest, status: 'atRisk', positions }
+    return {
+      unit,
+      current: endingYesterday,
+      longest,
+      status: 'atRisk',
+      isDoneToday: false,
+      positions,
+    }
   }
 
-  return { current: 0, longest, status: 'none', positions }
+  return {
+    unit,
+    current: 0,
+    longest,
+    status: 'none',
+    isDoneToday: false,
+    positions,
+  }
 }
 
 function findPositions(
@@ -97,4 +131,16 @@ export function shadeLevel(position: number): ShadeLevel {
   if (position >= 2) return 2
   if (position >= 1) return 1
   return 0
+}
+
+/**
+ * The shade of one day. A done day always gets at least the lightest one, even
+ * at position 0, which means its week missed a weekly goal.
+ */
+export function dayShade(
+  positions: Streaks['positions'],
+  day: CalendarDay,
+): ShadeLevel {
+  const position = positions.get(day)
+  return position === undefined ? 0 : shadeLevel(Math.max(position, 1))
 }

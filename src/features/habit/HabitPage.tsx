@@ -6,16 +6,17 @@ import { TodayToggle } from '../../components/TodayToggle.tsx'
 import { usePageTitle } from '../../components/usePageTitle.ts'
 import { formatDay, type CalendarDay } from '../../domain/calendarDay.ts'
 import type { Habit } from '../../domain/habit.ts'
-import { calculateStreaks, type Streaks } from '../../domain/streaks.ts'
+import { calculateHabitStreaks } from '../../domain/habitStreaks.ts'
+import type { Streaks } from '../../domain/streaks.ts'
+import { countUnits, describeWeek } from '../../domain/streakText.ts'
 import { useHabits, type HabitsActions } from '../../state/useHabits.ts'
-import { useWeekStart } from '../../state/useWeekStart.ts'
+import { useSettings } from '../../state/useSettings.ts'
 import { NotFoundPage } from '../NotFoundPage.tsx'
 import styles from './habit.module.css'
 import { Heatmap } from './Heatmap.tsx'
 import { HeatmapLegend } from './HeatmapLegend.tsx'
 import { HistoryList } from './HistoryList.tsx'
 import { MarkDayForm } from './MarkDayForm.tsx'
-import { WeekStartSetting } from './WeekStartSetting.tsx'
 
 const NO_DAYS: ReadonlySet<CalendarDay> = new Set()
 
@@ -63,15 +64,16 @@ function HabitDetails({
   actions,
 }: HabitDetailsProps) {
   usePageTitle(habit.name)
-  const [weekStart, setWeekStart] = useWeekStart()
+  const weekStart = useSettings((settings) => settings.weekStart)
   const heatmapHeadingId = useId()
   const [lastToggledDay, setLastToggledDay] = useState<CalendarDay | null>(null)
 
   // The streak, the heatmap and the history all read this one result, so they
   // always change together, in the same render.
   const streaks = useMemo(
-    () => calculateStreaks(completedDays, today),
-    [completedDays, today],
+    () =>
+      calculateHabitStreaks(habit.daysPerWeek, completedDays, today, weekStart),
+    [habit.daysPerWeek, completedDays, today, weekStart],
   )
 
   const toggleDay = useCallback(
@@ -107,13 +109,13 @@ function HabitDetails({
 
       <section className={styles.streaks} aria-label="Streaks">
         <p className={styles.current}>
-          <strong>{streaks.current}</strong> <span>day streak</span>
+          <strong>{streaks.current}</strong> <span>{streaks.unit} streak</span>
         </p>
         <div className={styles.today}>
           <TodayToggle
             habitName={habit.name}
-            isDone={streaks.status === 'safe'}
-            onToggle={() => toggleDay(today, streaks.status === 'safe')}
+            isDone={streaks.isDoneToday}
+            onToggle={() => toggleDay(today, streaks.isDoneToday)}
           />
           <p data-status={streaks.status}>
             {streaks.status === 'atRisk' && <WarningIcon />}
@@ -121,7 +123,7 @@ function HabitDetails({
           </p>
         </div>
         <p className={styles.longest}>
-          Longest: {streaks.longest} {streaks.longest === 1 ? 'day' : 'days'}
+          Longest: {countUnits(streaks.longest, streaks.unit)}
         </p>
       </section>
 
@@ -134,10 +136,7 @@ function HabitDetails({
           weekStart={weekStart}
           onToggle={toggleDay}
         />
-        <div className={styles.heatmapFooter}>
-          <HeatmapLegend />
-          <WeekStartSetting value={weekStart} onChange={setWeekStart} />
-        </div>
+        <HeatmapLegend unit={streaks.unit} />
       </section>
 
       <MarkDayForm
@@ -145,7 +144,7 @@ function HabitDetails({
         today={today}
         onToggle={toggleDay}
       />
-      <HistoryList positions={streaks.positions} onToggle={toggleDay} />
+      <HistoryList streaks={streaks} onToggle={toggleDay} />
       {/* A screen reader reads this out whenever its text changes. The text comes
           from the current streaks, so if saving fails it corrects itself. */}
       <p role="status" className="visually-hidden">
@@ -157,14 +156,21 @@ function HabitDetails({
 
 function describeChange(
   day: CalendarDay,
-  { positions, current }: Streaks,
+  { positions, current, unit, thisWeek }: Streaks,
 ): string {
   const change = positions.has(day) ? 'marked as done' : 'unmarked'
-  const unit = current === 1 ? 'day' : 'days'
-  return `${formatDay(day)} ${change}. Current streak: ${current} ${unit}.`
+  const progress = thisWeek ? ` ${describeWeek(thisWeek)}.` : ''
+  return `${formatDay(day)} ${change}.${progress} Current streak: ${countUnits(current, unit)}.`
 }
 
-function describeStatus({ status, current }: Streaks): string {
+function describeStatus({ status, current, thisWeek }: Streaks): string {
+  if (thisWeek) {
+    const progress = describeWeek(thisWeek)
+    return status === 'atRisk'
+      ? `At risk. ${progress}, and every day left is needed.`
+      : `${progress}.`
+  }
+
   switch (status) {
     case 'safe':
       return 'Done today.'

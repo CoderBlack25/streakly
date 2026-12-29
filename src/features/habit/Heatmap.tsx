@@ -13,10 +13,11 @@ import {
 } from '../../domain/calendarDay.ts'
 import { createHeatmapGrid, type WeekStart } from '../../domain/heatmapGrid.ts'
 import {
-  shadeLevel,
+  dayShade,
   type ShadeLevel,
   type Streaks,
 } from '../../domain/streaks.ts'
+import { describePosition } from '../../domain/streakText.ts'
 import styles from './heatmap.module.css'
 
 const CELL_SIZE = 12
@@ -54,7 +55,7 @@ export function Heatmap({
   weekStart,
   onToggle,
 }: HeatmapProps) {
-  const { positions, status } = streaks
+  const { positions, status, unit } = streaks
   const scroller = useRef<HTMLDivElement>(null)
   // The day that has, or last had, keyboard focus.
   const [lastFocusedDay, setLastFocusedDay] = useState<CalendarDay | null>(null)
@@ -176,7 +177,7 @@ export function Heatmap({
                     day={day}
                     column={column}
                     row={row}
-                    shade={shadeLevel(positions.get(day) ?? 0)}
+                    shade={dayShade(positions, day)}
                     isToday={day === today}
                     isTabStop={day === tabStop}
                   />
@@ -201,7 +202,7 @@ export function Heatmap({
       {/* Hidden from screen readers, which already read each cell's name. */}
       <p className={styles.description} aria-hidden="true">
         {describedDay
-          ? describeDay(describedDay, positions.get(describedDay))
+          ? describeDay(describedDay, positions.get(describedDay), unit)
           : 'Select a day to mark or unmark it.'}
       </p>
     </div>
@@ -256,8 +257,12 @@ function findDay(target: EventTarget): CalendarDay | null {
   return target.getAttribute('data-day') as CalendarDay | null
 }
 
-function describeDay(day: CalendarDay, position: number | undefined): string {
+function describeDay(
+  day: CalendarDay,
+  position: number | undefined,
+  unit: Streaks['unit'],
+): string {
   return position === undefined
     ? `${formatDay(day)}: not done`
-    : `${formatDay(day)}: done, day ${position} of a streak`
+    : `${formatDay(day)}: done, ${describePosition(position, unit).toLowerCase()}`
 }

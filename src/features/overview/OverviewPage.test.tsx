@@ -2,6 +2,7 @@ import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router'
 import { describe, expect, onTestFinished, test, vi } from 'vitest'
+import type { CalendarDay } from '../../domain/calendarDay.ts'
 import { useHabits } from '../../state/useHabits.ts'
 import { createHabitStore, type HabitStore } from '../../storage/habitStore.ts'
 import { StorageError } from '../../storage/storageError.ts'
@@ -11,11 +12,11 @@ import { OverviewPage } from './OverviewPage.tsx'
 const today = '2026-12-28'
 const saveFailure = new StorageError('saveFailed', undefined)
 
-function renderPage(store: HabitStore) {
+function renderPage(store: HabitStore, day: CalendarDay = today) {
   void useHabits.getState().actions.start(store)
   render(
     <MemoryRouter>
-      <OverviewPage today={today} />
+      <OverviewPage today={day} />
     </MemoryRouter>,
   )
   return userEvent.setup()
@@ -313,4 +314,154 @@ test('offers another try when habits cannot be loaded', async () => {
   await user.click(screen.getByRole('button', { name: 'Try again' }))
 
   expect(await findToggle('Read')).toBeInTheDocument()
+})
+
+describe('weekly goals', () => {
+  // Three days in each of the weeks starting on Monday 14 and 21 December.
+  const twoGoodWeeks: CalendarDay[] = [
+    '2026-12-14',
+    '2026-12-16',
+    '2026-12-18',
+    '2026-12-21',
+    '2026-12-23',
+    '2026-12-25',
+  ]
+  const friday = '2027-01-01'
+
+  const savedHabits = async () => (await createHabitStore().load()).habits
+
+  test('adds a habit with a goal, then goes back to every day', async () => {
+    const user = renderPage(createHabitStore())
+    const input = await screen.findByRole('textbox', { name: 'New habit' })
+    const goal = screen.getByRole('combobox', { name: 'Goal' })
+    expect(goal).toHaveDisplayValue('Every day')
+
+    await user.selectOptions(goal, '3 days a week')
+    await user.type(input, 'Swim{Enter}')
+
+    const row = await findRow('Swim')
+    expect(row.getByText('0 of 3 days this week')).toBeInTheDocument()
+    expect(goal).toHaveDisplayValue('Every day')
+    expect(await savedHabits()).toMatchObject([{ name: 'Swim', daysPerWeek: 3 }])
+
+    await user.type(input, 'Read{Enter}')
+    await findToggle('Read')
+    const read = (await savedHabits()).find(({ name }) => name === 'Read')
+    expect(read?.daysPerWeek).toBeUndefined()
+  })
+
+  test('shows progress and a streak in weeks', async () => {
+    const user = renderPage(
+      await seedStore([
+        { name: 'Swim', daysPerWeek: 3, done: [...twoGoodWeeks, '2026-12-30'] },
+      ]),
+      '2026-12-31',
+    )
+    const row = await findRow('Swim')
+    expect(row.getByText('1 of 3 days this week')).toBeInTheDocument()
+    expect(row.getByText('weeks').parentElement).toHaveTextContent(/^2 weeks$/)
+
+    await user.click(await findToggle('Swim'))
+
+    expect(await findToggle('Swim')).toHaveAttribute('aria-pressed', 'true')
+    expect(row.getByText('2 of 3 days this week')).toBeInTheDocument()
+  })
+
+  test('says when every day left is needed', async () => {
+    renderPage(
+      await seedStore([{ name: 'Swim', daysPerWeek: 3, done: twoGoodWeeks }]),
+      friday,
+    )
+
+    const row = await findRow('Swim')
+    expect(row.getByText('At risk: 0 of 3 days this week')).toBeInTheDocument()
+  })
+
+  test('keeps today unmarked when the goal was met without it', async () => {
+    const store = await seedStore([
+      {
+        name: 'Swim',
+        daysPerWeek: 3,
+        done: ['2026-12-28', '2026-12-29', '2026-12-30'],
+      },
+    ])
+    const user = renderPage(store, friday)
+
+    const row = await findRow('Swim')
+    expect(row.getByText('Goal met: 3 days this week')).toBeInTheDocument()
+    expect(await findToggle('Swim')).toHaveAttribute('aria-pressed', 'false')
+
+    // Pressing it must mark today, not try to unmark it.
+    await user.click(await findToggle('Swim'))
+    expect(row.getByText('Goal met: 4 days this week')).toBeInTheDocument()
+    await waitFor(async () => {
+      expect((await createHabitStore().load()).completions).toContainEqual({
+        habitId: 'Swim',
+        date: friday,
+      })
+    })
+  })
+
+  test('changing a goal warns about past streaks and recalculates them', async () => {
+    const user = renderPage(
+      await seedStore([{ name: 'Swim', daysPerWeek: 3, done: twoGoodWeeks }]),
+    )
+    const warning = 'This recalculates past streaks too.'
+    await user.click(await screen.findByRole('button', { name: 'Edit Swim' }))
+    const form = screen
+      .getByRole('textbox', { name: 'Habit name' })
+      .closest('form')!
+    const goal = within(form).getByRole('combobox', { name: 'Goal' })
+    expect(goal).toHaveDisplayValue('3 days a week')
+    expect(screen.queryByText(warning)).not.toBeInTheDocument()
+
+    await user.selectOptions(goal, '4 days a week')
+    expect(screen.getByText(warning)).toBeInTheDocument()
+    await user.click(within(form).getByRole('button', { name: 'Save' }))
+
+    const row = await findRow('Swim')
+    expect(row.getByText('0 of 4 days this week')).toBeInTheDocument()
+    expect(row.getByText('weeks').parentElement).toHaveTextContent(/^0 weeks$/)
+    expect(await savedHabits()).toMatchObject([{ daysPerWeek: 4 }])
+  })
+
+  test('can go back to every day', async () => {
+    const user = renderPage(
+      await seedStore([{ name: 'Swim', daysPerWeek: 3, done: [today] }]),
+    )
+    await user.click(await screen.findByRole('button', { name: 'Edit Swim' }))
+    const [goal] = screen.getAllByRole('combobox', { name: 'Goal' })
+
+    await user.selectOptions(goal!, 'Every day')
+    await user.click(screen.getByRole('button', { name: 'Save' }))
+
+    expect(streakIn(await findRow('Swim'))).toHaveTextContent(/^1 day$/)
+    expect((await savedHabits())[0]?.daysPerWeek).toBeUndefined()
+  })
+
+  test('renaming, archiving and restoring keep the goal', async () => {
+    const user = renderPage(await seedStore([{ name: 'Swim', daysPerWeek: 3 }]))
+    await user.click(await screen.findByRole('button', { name: 'Edit Swim' }))
+    await user.type(
+      screen.getByRole('textbox', { name: 'Habit name' }),
+      ' laps{Enter}',
+    )
+    await findToggle('Swim laps')
+    expect(await savedHabits()).toMatchObject([
+      { name: 'Swim laps', daysPerWeek: 3 },
+    ])
+
+    await user.click(screen.getByRole('button', { name: 'Edit Swim laps' }))
+    await user.click(screen.getByRole('button', { name: 'Archive' }))
+    await user.click(await screen.findByText('Archived habits (1)'))
+    expect(await savedHabits()).toMatchObject([
+      { archived: true, daysPerWeek: 3 },
+    ])
+
+    await user.click(screen.getByRole('button', { name: 'Restore Swim laps' }))
+    await findToggle('Swim laps')
+    expect(await savedHabits()).toMatchObject([
+      { archived: false, daysPerWeek: 3 },
+    ])
+  })
 })

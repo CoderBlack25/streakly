@@ -18,7 +18,29 @@
     calc(var(--logo-width) * -0.045);
 }
 
-/* High-contrast mode doesn't recolour images, and teal is hard to see on black. */
+/*
+ * The logo is dark teal, which is hard to see on a dark page. This filter turns
+ * it black and then inverts it, which leaves white. There are three cases:
+ */
+
+/* 1. The device is dark, and Light isn't chosen in Settings. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) .logo {
+    filter: brightness(0) invert(1);
+  }
+}
+
+/* 2. Dark is chosen, and the page really shows it. See the next case. */
+@media (forced-colors: none) {
+  :root[data-theme='dark'] .logo {
+    filter: brightness(0) invert(1);
+  }
+}
+
+/*
+ * 3. High-contrast mode uses the device's colors for the page, whatever is
+ *    chosen in Settings, but it doesn't recolor images.
+ */
 @media (forced-colors: active) and (prefers-color-scheme: dark) {
   .logo {
     filter: brightness(0) invert(1);
@@ -123,10 +145,10 @@
   display: grid;
   /* The 0 lets the text box shrink to fit when the text is enlarged. */
   grid-template-columns: minmax(0, 1fr);
-  gap: 0.375rem;
+  row-gap: 0.375rem;
 }
 
-/* The "add" form follows the list. The rename form is inside it. */
+/* The "add" form follows the list. The edit form is inside it. */
 .list + .form {
   padding-top: 1.5rem;
   border-top: 1px solid var(--color-line);
@@ -139,11 +161,29 @@
 .fields {
   display: flex;
   flex-wrap: wrap;
+  /* Lines the buttons up with the fields, not with the labels above them. */
+  align-items: end;
   gap: 0.5rem;
 }
 
-.input {
+.nameField,
+.goalField {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.375rem;
+}
+
+.nameField {
   flex: 1 1 14rem;
+}
+
+.goalField {
+  /* Enough for "3 days a week" and its arrow. */
+  flex: 0 1 10rem;
+}
+
+.input {
+  width: 100%;
   min-width: 0;
   min-height: 44px;
   padding: 0 0.75rem;
@@ -152,8 +192,24 @@
   background: var(--color-surface);
 }
 
+/* Browsers add their own space inside a select, so it needs less of ours. The
+   longest goal then still fits a narrow screen with the text at 200%. */
+.goalField .input {
+  padding: 0 0.125rem 0 0.5rem;
+}
+
 .input[aria-invalid='true'] {
   border: 2px solid var(--color-error);
+}
+
+/* Takes no space until it says something. */
+.hint {
+  font-size: 0.9375rem;
+  color: var(--color-text-muted);
+}
+
+.hint:empty {
+  position: absolute;
 }
 
 .fieldError {
@@ -178,6 +234,19 @@
   gap: 1rem;
   padding: 0.5rem 0;
   border-top: 1px solid var(--color-line);
+}
+
+.footer {
+  margin-top: 2.5rem;
+  padding-top: 0.5rem;
+  border-top: 1px solid var(--color-line);
+}
+
+/* Tall enough for a finger. */
+.footer a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
 }
 
 /* On a phone the 14 days and Edit get their own line, so names have room. */

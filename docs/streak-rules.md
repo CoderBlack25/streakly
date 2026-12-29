@@ -4,6 +4,10 @@ These rules decide what every streak, shade and status in the app means. The
 code in `src/domain/` implements them, and its tests check them. If a rule
 changes, change it here first.
 
+A habit's goal is either every day or 1 to 6 days a week. Everything up to
+"Weekly goals" describes habits with a goal of every day. The words and the rules
+about days apply to both.
+
 ## Words used here
 
 - **Day**: a date on the calendar, written `YYYY-MM-DD`. It is never a timestamp
@@ -89,3 +93,60 @@ Today is Monday 28 December 2026 in all of these.
 | 20, 21, 22, 23, 27, 28   | 2       | 4       | Safe    | The gap on 24 to 26 ends the first run |
 | 28, then 27 marked later | 2       | 2       | Safe    | Marking order doesn't matter           |
 | 27, 28, 29               | 2       | 2       | Safe    | 29 is in the future, so it is ignored  |
+
+## Weekly goals
+
+A weekly streak is counted in weeks, not days.
+
+1. A week is seven days, starting on the day chosen in Settings.
+2. A week **meets the goal** when at least that many of its days are done. Doing
+   more than the goal doesn't carry over to another week.
+3. A **run** is consecutive weeks that all met the goal.
+4. The longest streak is the longest run. This week counts only once it has met
+   the goal.
+5. Goals aren't dated. Changing a goal, or the day that weeks start on, works out
+   the whole history again.
+
+### Current weekly streak
+
+A day is **left** if it is in this week, isn't before today and isn't done yet.
+
+| This week                                      | Current streak           | Status  |
+| ---------------------------------------------- | ------------------------ | ------- |
+| Has met the goal                               | The run ending this week | Safe    |
+| Can still meet it                              | The run ending last week | Safe    |
+| Can still meet it, but only using every day left, including today | The run ending last week | At risk |
+| Has too few days left                          | 0                        | None    |
+
+When the current streak would be 0, the status is always "None". There is nothing
+to lose yet.
+
+"At risk" therefore means the streak ends unless today is done. A weekly streak
+can be safe on a day that isn't done, so the interface must show the two
+separately.
+
+### Weekly shades
+
+A done day is shaded by its week's position in the run, using the same steps:
+week 1, weeks 2 to 3, weeks 4 to 6, and week 7 onward.
+
+- This week counts as the next one in the run for as long as it can still meet
+  the goal.
+- A done day in a week that missed the goal has the lightest shade. It was still
+  done.
+
+Changing one day can change the shades in at most seven weeks: its own and the
+six after it.
+
+### Weekly examples
+
+The goal is 3 days a week, and weeks start on Monday. Mondays 14, 21 and 28
+December 2026 each start a week. In all of these, 14, 16, 18, 21, 23 and 25
+December are done, which makes two good weeks.
+
+| Today              | Also done  | Current | Longest | Status  | Why                               |
+| ------------------ | ---------- | ------- | ------- | ------- | --------------------------------- |
+| Thu 31 December    | 28, 29, 30 | 3       | 3       | Safe    | This week has met the goal        |
+| Thu 31 December    | 28         | 2       | 2       | Safe    | 2 more needed, 4 days left        |
+| Fri 1 January 2027 | None       | 2       | 2       | At risk | 3 more needed, 3 days left        |
+| Sat 2 January 2027 | None       | 0       | 2       | None    | 3 more needed, only 2 days left   |
